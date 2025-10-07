@@ -1,0 +1,182 @@
+{% extends 'teacher_side/dashboard.html' %}
+
+{% block title %}
+    Schedules - SCC
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Weekly Schedule</h3>
+                <div>
+                    <button class="btn btn-light" id="current-week">
+                        <i class="fas fa-calendar-day"></i> Current Week
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-3">
+                <button class="btn btn-outline-primary" id="prev-week">
+                    <i class="fas fa-chevron-left"></i> Previous Week
+                </button>
+                <h4 class="text-center" id="current-week-range">{{ current_week_range }}</h4>
+                <button class="btn btn-outline-primary" id="next-week">
+                    Next Week <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered schedule-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 10%">Time</th>
+                            {% for day in week_days %}
+                            <th style="width: 18%">{{ day.name }}<br><small>{{ day.date }}</small></th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for hour in range(8, 18) %}
+                        <tr>
+                            <td class="text-center">{{ hour }}:00 - {{ hour+1 }}:00</td>
+                            {% for day in week_days %}
+                            <td>
+                                {% for schedule in schedules %}
+                                {% if schedule.class_date == day.date and schedule.class_time.split(':')[0]|int == hour %}
+                                <div class="schedule-card 
+                                    {% if schedule.teacher == current_teacher %}my-schedule
+                                    {% else %}other-schedule{% endif %}">
+                                    <div class="schedule-header">
+                                        <strong>{{ schedule.class_name }}</strong>
+                                        {% if schedule.teacher %}
+                                        <span class="teacher-badge">
+                                            <i class="fas fa-chalkboard-teacher"></i> {{ schedule.teacher }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="schedule-body">
+                                        <small>{{ schedule.class_time }}</small>
+                                        {% if schedule.description %}
+                                        <p class="mb-0">{{ schedule.description }}</p>
+                                        {% endif %}
+                                    </div>
+                                    <div class="schedule-footer">
+                                        <a href="{{ url_for('schedule_request', schedule_id=schedule.schedule_id) }}" 
+                                           class="btn btn-sm {% if schedule.teacher == current_teacher %}btn-secondary{% else %}btn-warning{% endif %}">
+                                            <i class="fas fa-paper-plane"></i> Request
+                                        </a>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Schedule Cards */
+    .schedule-card {
+        border-radius: 5px;
+        padding: 10px;
+        margin-bottom: 8px;
+        transition: all 0.2s;
+    }
+    
+    .my-schedule {
+        background-color: rgba(224, 121, 53, 0.15);
+        border-left: 4px solid #e07935;
+    }
+    
+    .other-schedule {
+        background-color: rgba(17, 84, 118, 0.1);
+        border-left: 4px solid #115476;
+    }
+    
+    .schedule-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .schedule-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+    }
+    
+    .schedule-header strong {
+        color: #2c3e50;
+    }
+    
+    .teacher-badge {
+        font-size: 0.8rem;
+        background: rgba(0,0,0,0.05);
+        padding: 2px 6px;
+        border-radius: 3px;
+    }
+    
+    .schedule-body {
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+    }
+    
+    .schedule-body small {
+        color: #6c757d;
+    }
+    
+    .schedule-footer {
+        text-align: right;
+    }
+    
+    .schedule-footer .btn {
+        padding: 0.15rem 0.5rem;
+        font-size: 0.8rem;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .schedule-table {
+            font-size: 0.85rem;
+        }
+        
+        .schedule-card {
+            padding: 6px;
+        }
+        
+        .teacher-badge {
+            display: none;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Navigation buttons
+    document.getElementById('prev-week').addEventListener('click', function() {
+        // In a real app, this would load the previous week's data
+        alert('Would load previous week data via AJAX');
+    });
+    
+    document.getElementById('next-week').addEventListener('click', function() {
+        // In a real app, this would load the next week's data
+        alert('Would load next week data via AJAX');
+    });
+    
+    document.getElementById('current-week').addEventListener('click', function() {
+        // In a real app, this would load the current week's data
+        alert('Would load current week data via AJAX');
+    });
+});
+</script>
+{% endblock %}

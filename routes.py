@@ -3,7 +3,7 @@ from models import Student, Teacher, Manager, Course, Enrollment, Announcement, 
 from app import app, db
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
-from datetime import datetime
+from datetime import datetime, timedelta
 from werkzeug.utils import secure_filename
 import os
 
@@ -78,7 +78,7 @@ def login():
                     session["user_name"] = teacher.name
                     session["role"] = "teacher"
                     flash("Login successful!", "success")
-                    return render_template("teacher_side/teacher_dashboard.html")
+                    return redirect(url_for("teacher_dashboard"))
                 else:
                     flash("Invalid password!", "danger")
                     return redirect(url_for("login"))
@@ -966,3 +966,70 @@ def close_query(query_id):
         flash('Query closed successfully', 'success')
     
     return redirect(url_for('admin_queries'))
+
+
+# Teachers Side Routes
+@app.route('/teacher_dashboard')
+@login_required
+@teacher_required
+def teacher_dashboard():
+    teacher_id = session.get('user_id')
+    teacher = Teacher.query.filter_by(teacher_id=teacher_id).first()
+    current_date = datetime.now().strftime("%d-%m-%Y")
+    return render_template('teacher_side/dashboard.html', teacher=teacher, current_date=current_date)
+
+@app.route('/teacher/schedule')
+@login_required
+@teacher_required
+def teacher_schedule():
+    # Get current date and calculate week range
+    today = datetime.now()
+    start_of_week = today - timedelta(days=today.weekday())
+    end_of_week = start_of_week + timedelta(days=6)
+    current_week_range = f"{start_of_week.strftime('%b %d')} - {end_of_week.strftime('%b %d, %Y')}"
+    
+    # Generate week days information
+    week_days = []
+    for i in range(7):
+        day = start_of_week + timedelta(days=i)
+        week_days.append({
+            'name': day.strftime('%A'),
+            'date': day.strftime('%Y-%m-%d'),
+            'display_date': day.strftime('%b %d')
+        })
+    
+    # Current month info
+    current_month = today.strftime('%B %Y')
+    current_month_num = today.month
+    
+    # Generate calendar for month view
+    # (This is a simplified version - you might want a proper calendar generator)
+    month_calendar = []
+    # ... implementation of calendar generation ...
+    
+    # Get schedules for the current teacher
+    teacher_id = session['user_id']
+    schedules = Schedule.query.all()
+    
+    return render_template('teacher_side/crud_temp/schedules.html',
+                         current_week_range=current_week_range,
+                         week_days=week_days,
+                         current_month=current_month,
+                         current_month_num=current_month_num,
+                         month_calendar=month_calendar,
+                         teacher_id=teacher_id,
+                         schedules=schedules)
+
+@app.route('/teacher/request')
+@login_required
+@teacher_required
+def schedule_request():
+    if request.method == 'POST':
+        subject = request.form.get('subject')
+        message = request.form.get('message')
+        
+        if not subject or not message:
+            flash('Please fill in all fields', 'error')
+            return redirect(url_for('teacher_request'))
+        
+    return 'hello teacher request'

@@ -104,13 +104,19 @@
     <div id="carouselExample" class="carousel slide mx-auto" data-bs-ride="carousel" style="width: 70%; max-height: 500px; border-radius: 15px; box-shadow: 0 8px 12px rgb(245, 234, 30); overflow: hidden;">
         <div class="carousel-inner">
             <div class="carousel-item active">
-                <img src="{{ url_for('static', filename='images/img1.jpeg') }}" class="d-block w-100" alt="Slide 1">
+                <img src="{{ url_for('static', filename='images/scc_images/scc_1.jpg') }}" class="d-block w-100" alt="Slide 1">
             </div>
             <div class="carousel-item">
-                <img src="{{ url_for('static', filename='images/img2.jpg') }}" class="d-block w-100" alt="Slide 2">
+                <img src="{{ url_for('static', filename='images/scc_images/scc_2.jpg') }}" class="d-block w-100" alt="Slide 2">
             </div>
             <div class="carousel-item">
-                <img src="{{ url_for('static', filename='images/img3.jpg') }}" class="d-block w-100" alt="Slide 3">
+                <img src="{{ url_for('static', filename='images/scc_images/scc_3.jpg') }}" class="d-block w-100" alt="Slide 3">
+            </div>
+            <div class="carousel-item">
+                <img src="{{ url_for('static', filename='images/scc_images/scc_4.jpg') }}" class="d-block w-100" alt="Slide 3">
+            </div>
+            <div class="carousel-item">
+                <img src="{{ url_for('static', filename='images/scc_images/scc_5.jpg') }}" class="d-block w-100" alt="Slide 3">
             </div>
         </div>
         <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
@@ -178,5 +184,25 @@
         <p>Designed by Ankit Kumar</p>
     </div>
 </footer>
+
+<!-- Timing Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize the carousel with a specific interval (3000ms = 3 seconds)
+        var myCarousel = new bootstrap.Carousel(document.getElementById('carouselExample'), {
+            interval: 3000,  // Change slide every 3 seconds
+            wrap: true       // Enable continuous looping
+        });
+        
+        // Optional: Pause on hover
+        var carouselElement = document.getElementById('carouselExample');
+        carouselElement.addEventListener('mouseenter', function() {
+            myCarousel.pause();
+        });
+        carouselElement.addEventListener('mouseleave', function() {
+            myCarousel.cycle();
+        });
+    });
+</script>
 
 {% endblock %}
